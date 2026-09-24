@@ -1,0 +1,25 @@
+{
+  "name": "orcd-digest-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency toolkit for inspecting, parsing and validating the flat AI Builders Digest markdown archive",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.ts",
+    "test:coverage": "node --test --experimental-test-coverage tests/unit/*.test.ts",
+    "check": "node --check src/cli.ts",
+    "catalog": "node src/cli.ts catalog",
+    "validate": "node src/cli.ts validate",
+    "doc": "node src/cli.ts doc"
+  },
+  "keywords": [
+    "digest",
+    "markdown",
+    "validation",
+    "zero-dependency"
+  ],
+  "license": "MIT"
+}
