@@ -35,3 +35,18 @@ export function findFieldLine(lines: readonly string[], prefix: string): number 
 }
 
 /** Return the trimmed value following `prefix`, or null when absent. */
+export function findFieldValue(lines: readonly string[], prefix: string): string | null {
+  for (const line of lines) {
+    if (line.startsWith(prefix)) return line.slice(prefix.length).trim();
+  }
+  return null;
+}
+
+/** Return every 1-based line number starting with `prefix`. */
+export function findAllFieldLines(lines: readonly string[], prefix: string): number[] {
+  const matches: number[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].startsWith(prefix)) matches.push(i + 1);
+  }
+  return matches;
+}
