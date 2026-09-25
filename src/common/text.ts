@@ -11,3 +11,14 @@ import { MAX_DIAGNOSTIC_TEXT } from './constants.ts';
 export function normalizeLineEndings(input: string): string {
   return input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
 }
+
+/** Split normalized text into lines without the trailing empty element. */
+export function splitLines(input: string): string[] {
+  const normalized = normalizeLineEndings(input);
+  if (normalized === '') return [];
+  const lines = normalized.split('\n');
+  if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  return lines;
+}
+
+/** True for empty or whitespace-only lines. */
