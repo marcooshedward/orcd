@@ -22,3 +22,16 @@ export function splitLines(input: string): string[] {
 }
 
 /** True for empty or whitespace-only lines. */
+export function isBlank(line: string): boolean {
+  return line.trim().length === 0;
+}
+
+/** Return the 1-based line number of the first line matching `prefix`, or -1. */
+export function findFieldLine(lines: readonly string[], prefix: string): number {
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].startsWith(prefix)) return i + 1;
+  }
+  return -1;
+}
+
+/** Return the trimmed value following `prefix`, or null when absent. */
