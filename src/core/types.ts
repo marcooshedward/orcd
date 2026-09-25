@@ -28,3 +28,40 @@ export interface DigestMetadata {
 }
 
 /** Complete, deterministic representation of one digest markdown file. */
+export interface DigestDocument {
+  /** Origin identifier (filename or logical path), retained for diagnostics. */
+  readonly id: string;
+  readonly metadata: DigestMetadata;
+  /** Paragraphs of the `摘要` section. */
+  readonly summary: readonly string[];
+  /** Paragraphs of the `正文` section. */
+  readonly body: readonly string[];
+  /** Ordered list of headline/citation pairs. */
+  readonly items: readonly DigestItem[];
+  /** 1-based line numbers of the fixed structural headings. */
+  readonly headings: Readonly<{
+    summary: number;
+    body: number;
+    digest: number;
+  }>;
+}
+
+/** A single validation problem with a stable code and location. */
+export interface ValidationIssue {
+  readonly code: string;
+  readonly message: string;
+  readonly field?: string;
+  readonly line?: number;
+}
+
+/** Aggregated validation outcome for a document. */
+export interface ValidationReport {
+  readonly valid: boolean;
+  readonly issues: readonly ValidationIssue[];
+  readonly stats: Readonly<{
+    itemCount: number;
+    blobCount: number;
+    commitCount: number;
+    uniqueSourceCount: number;
+  }>;
+}
