@@ -50,3 +50,14 @@ export function findAllFieldLines(lines: readonly string[], prefix: string): num
   }
   return matches;
 }
+
+/** UTF-8 byte length of a string, used for input size guards. */
+export function utf8ByteLength(input: string): number {
+  return Buffer.byteLength(input, 'utf8');
+}
+
+/** Shorten user-supplied text before embedding it in an error message. */
+export function diagnosticText(input: string, max = MAX_DIAGNOSTIC_TEXT): string {
+  const compact = input.replace(/\s+/g, ' ').trim();
+  return compact.length <= max ? compact : `${compact.slice(0, max - 1)}…`;
+}
