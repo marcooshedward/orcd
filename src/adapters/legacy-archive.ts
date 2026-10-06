@@ -20,3 +20,22 @@ export interface ArchiveEntry {
 export const DEFAULT_ARCHIVE_DIR = resolve(import.meta.dirname, '../..');
 
 /** List legacy issue files, sorted lexicographically for deterministic output. */
+export async function listLegacyArchive(
+  archiveDir: string = DEFAULT_ARCHIVE_DIR,
+): Promise<ArchiveEntry[]> {
+  let names: string[];
+  try {
+    names = await readdir(archiveDir, { withFileTypes: true }).then((entries) =>
+      entries.filter((entry) => entry.isFile() && LEGACY_FILE_PATTERN.test(entry.name))
+        .map((entry) => entry.name),
+    );
+  } catch (cause) {
+    throw new DigestAdapterError('IO_ERROR', `Cannot read archive directory: ${archiveDir}`, {
+      archiveDir,
+      cause: String(cause),
+    });
+  }
+  return names.sort().map((id) => ({ id, path: join(archiveDir, id) }));
+}
+
+/** Read one archive entry with a byte-size guard. */
