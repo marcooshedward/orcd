@@ -39,3 +39,31 @@ export async function listLegacyArchive(
 }
 
 /** Read one archive entry with a byte-size guard. */
+export async function readLegacyEntry(
+  entry: ArchiveEntry,
+  maxBytes: number = MAX_DOCUMENT_BYTES,
+): Promise<string> {
+  if (!LEGACY_FILE_PATTERN.test(entry.id)) {
+    throw new DigestAdapterError('INVALID_INPUT', `Not a legacy archive filename: ${entry.id}`, {
+      id: entry.id,
+    });
+  }
+  try {
+    const content = await readFile(entry.path, 'utf8');
+    if (Buffer.byteLength(content, 'utf8') > maxBytes) {
+      throw new DigestAdapterError('INVALID_INPUT', `Archive entry exceeds size limit: ${entry.id}`, {
+        id: entry.id,
+        bytes: Buffer.byteLength(content, 'utf8'),
+        limit: maxBytes,
+      });
+    }
+    return content;
+  } catch (cause) {
+    if (cause instanceof DigestAdapterError) throw cause;
+    throw new DigestAdapterError('IO_ERROR', `Cannot read archive entry: ${entry.id}`, {
+      id: entry.id,
+      path: entry.path,
+      cause: String(cause),
+    });
+  }
+}
