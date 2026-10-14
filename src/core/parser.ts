@@ -158,3 +158,90 @@ function parseItems(
 
   return items;
 }
+
+/**
+ * Parse a digest markdown text into a structured document.
+ * Throws `DigestParseError` on malformed input; never touches the filesystem.
+ */
+export function parseDigestDocument(
+  raw: string,
+  id = 'inline',
+  options: ParseOptions = {},
+): DigestDocument {
+  if (typeof raw !== 'string') {
+    throw new DigestParseError('Input must be a string', { id });
+  }
+
+  const maxBytes = options.maxBytes ?? MAX_DOCUMENT_BYTES;
+  const strictUrls = options.strictUrls ?? true;
+  const byteLength = utf8ByteLength(raw);
+  if (byteLength > maxBytes) {
+    throw new DigestParseError('Document exceeds the maximum allowed size', {
+      id,
+      bytes: byteLength,
+      limit: maxBytes,
+    });
+  }
+
+  const lines = splitLines(raw);
+  const metadata = parseMetadata(lines, id);
+  const headings: Record<SectionKey, number> = { summary: -1, body: -1, digest: -1 };
+  const sectionParagraphs: Record<SectionKey, string[]> = {
+    summary: [],
+    body: [],
+    digest: [],
+  };
+
+  let current: SectionKey | null = null;
+  let buffer: string[] = [];
+  const flush = (): void => {
+    if (buffer.length > 0 && current !== null) {
+      sectionParagraphs[current].push(buffer.join('\n').trim());
+    }
+    buffer = [];
+  };
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const trimmed = line.trim();
+    const recognized = SECTION_BY_HEADING[trimmed];
+    if (recognized !== undefined) {
+      flush();
+      current = recognized;
+      headings[recognized] = index + 1;
+      continue;
+    }
+    if (current === 'summary' || current === 'body') {
+      if (isBlank(line)) flush();
+      else buffer.push(trimmed);
+    }
+  }
+  flush();
+
+  if (headings.summary === -1 || headings.body === -1 || headings.digest === -1) {
+    throw new DigestParseError('Missing one or more required section headings', {
+      id,
+      summary: headings.summary,
+      body: headings.body,
+      digest: headings.digest,
+    });
+  }
+  if (!(headings.summary < headings.body && headings.body < headings.digest)) {
+    throw new DigestParseError('Section headings are out of order', { id, headings });
+  }
+
+  const items = parseItems(lines, headings.digest, id, strictUrls);
+
+  return {
+    id,
+    metadata,
+    summary: sectionParagraphs.summary,
+    body: sectionParagraphs.body,
+    items,
+    headings: {
+      summary: headings.summary,
+      body: headings.body,
+      digest: headings.digest,
+    },
+  };
+}
