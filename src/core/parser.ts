@@ -94,3 +94,67 @@ function parseMetadata(lines: readonly string[], id: string): DigestMetadata {
   };
 }
 
+function parseItems(
+  lines: readonly string[],
+  startLine: number,
+  id: string,
+  strictUrls: boolean,
+): DigestItem[] {
+  const items: DigestItem[] = [];
+  let pendingHeadline: string | null = null;
+  let pendingLine = -1;
+
+  for (let index = startLine; index < lines.length; index += 1) {
+    const lineNumber = index + 1;
+    const line = lines[index];
+
+    if (line.startsWith(FIELD_PREFIXES.source)) {
+      if (pendingHeadline === null) {
+        throw new DigestParseError('Citation line without a preceding headline', {
+          id,
+          line: lineNumber,
+        });
+      }
+      const raw = line.slice(FIELD_PREFIXES.source.length).trim();
+      const info: SourceUrlInfo | null = inspectSourceUrl(raw);
+      if (strictUrls && info === null) {
+        throw new DigestParseError('Citation URL is invalid or uses a disallowed host', {
+          id,
+          line: lineNumber,
+          source: diagnosticText(raw),
+        });
+      }
+      items.push({
+        line: pendingLine,
+        headline: pendingHeadline,
+        source: raw,
+        url: info
+          ? { host: info.host, pathname: info.pathname, kind: info.kind }
+          : { host: '', pathname: '', kind: 'other' },
+      });
+      pendingHeadline = null;
+      pendingLine = -1;
+      if (items.length > MAX_SOURCE_LINES) {
+        throw new DigestParseError('Document exceeds the maximum citation count', {
+          id,
+          limit: MAX_SOURCE_LINES,
+        });
+      }
+      continue;
+    }
+
+    if (isBlank(line)) continue;
+    pendingHeadline = line.trim();
+    pendingLine = lineNumber;
+  }
+
+  if (pendingHeadline !== null) {
+    throw new DigestParseError('Headline without a citation line', {
+      id,
+      line: pendingLine,
+      headline: diagnosticText(pendingHeadline),
+    });
+  }
+
+  return items;
+}
