@@ -45,3 +45,58 @@ export function parseArguments(argv: readonly string[]): {
   }
   return { command, archiveDir, target };
 }
+
+/** Execute the CLI and return a process exit code. */
+export async function run(argv: readonly string[]): Promise<number> {
+  const { command, archiveDir, target } = parseArguments(argv);
+  const entries = await listLegacyArchive(archiveDir);
+  const selected = target
+    ? entries.filter((entry) => entry.id === target)
+    : entries;
+
+  if (selected.length === 0) {
+    throw new DigestError('NOT_FOUND', `No matching legacy archive entry for: ${target ?? '(none)'}`, {
+      target: target ?? null,
+      archiveDir,
+    });
+  }
+
+  if (command === 'catalog') {
+    for (const entry of selected) {
+      console.log(entry.id);
+    }
+    return 0;
+  }
+
+  let failures = 0;
+  for (const entry of selected) {
+    const raw = await readLegacyEntry(entry);
+    if (command === 'doc') {
+      const doc = parseDigestDocument(raw, entry.id);
+      console.log(JSON.stringify({
+        id: doc.id,
+        metadata: doc.metadata,
+        summary: doc.summary,
+        body: doc.body,
+        items: doc.items,
+        headings: doc.headings,
+      }, null, 2));
+      continue;
+    }
+    try {
+      const doc = parseDigestDocument(raw, entry.id);
+      const report = validateDigestDocument(doc);
+      if (!report.valid) failures += 1;
+      console.log(formatReport(entry.id, report));
+    } catch (cause) {
+      failures += 1;
+      const message = cause instanceof DigestError ? cause.message : String(cause);
+      console.log(formatReport(entry.id, {
+        valid: false,
+        issues: [{ code: 'PARSE_ERROR', message }],
+        stats: { itemCount: 0, blobCount: 0, commitCount: 0, uniqueSourceCount: 0 },
+      }));
+    }
+  }
+  return failures > 0 ? 1 : 0;
+}
