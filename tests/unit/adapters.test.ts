@@ -57,3 +57,12 @@ test('formatIssue and formatReport produce deterministic text', () => {
   });
   assert.equal(text, 'a.md: OK (1 items, 1 blob, 0 commit, 1 unique sources)');
 });
+
+test('parseArguments validates commands and options', () => {
+  assert.deepEqual(parseArguments(['catalog', '--dir', '/tmp/x']).command, 'catalog');
+  assert.equal(parseArguments(['validate', 'aaaaa-00001.md']).target, 'aaaaa-00001.md');
+  assert.throws(() => parseArguments(['unknown']), DigestAdapterError);
+  assert.throws(() => parseArguments(['catalog', '--dir']), DigestAdapterError);
+  assert.throws(() => parseArguments(['catalog', '--bogus']), DigestAdapterError);
+  assert.throws(() => parseArguments(['catalog', 'a.md', 'b.md']), DigestAdapterError);
+});
