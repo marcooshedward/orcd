@@ -30,3 +30,30 @@ const SAMPLE = [
   'Headline.',
   '｜来源：https://github.com/org/repo/blob/main/a.md',
 ].join('\n');
+
+test('legacy archive adapter lists and reads only matching flat files', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'orcd-adapters-'));
+  t.after(async () => { await rm(dir, { recursive: true, force: true }); });
+
+  await writeFile(join(dir, 'zzzzz-99999.md'), SAMPLE, 'utf8');
+  await writeFile(join(dir, 'aaaaa-00001.md'), SAMPLE, 'utf8');
+  await writeFile(join(dir, 'README.md'), 'docs', 'utf8');
+  await writeFile(join(dir, 'not-matching.txt'), 'ignored', 'utf8');
+
+  const entries = await listLegacyArchive(dir);
+  assert.deepEqual(entries.map((e) => e.id), ['aaaaa-00001.md', 'zzzzz-99999.md']);
+  assert.equal(await readLegacyEntry(entries[0]), SAMPLE);
+  await assert.rejects(() => readLegacyEntry({ id: 'README.md', path: join(dir, 'README.md') }), DigestAdapterError);
+  await assert.rejects(() => readLegacyEntry(entries[0], 10), DigestAdapterError);
+  await assert.rejects(() => listLegacyArchive(join(dir, 'missing')), DigestAdapterError);
+});
+
+test('formatIssue and formatReport produce deterministic text', () => {
+  assert.equal(formatIssue({ code: 'INVALID_URL', message: 'bad', line: 4, field: 'items' }), 'INVALID_URL:4 [items]: bad');
+  const text = formatReport('a.md', {
+    valid: true,
+    issues: [],
+    stats: { itemCount: 1, blobCount: 1, commitCount: 0, uniqueSourceCount: 1 },
+  });
+  assert.equal(text, 'a.md: OK (1 items, 1 blob, 0 commit, 1 unique sources)');
+});
