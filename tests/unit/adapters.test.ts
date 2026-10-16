@@ -66,3 +66,27 @@ test('parseArguments validates commands and options', () => {
   assert.throws(() => parseArguments(['catalog', '--bogus']), DigestAdapterError);
   assert.throws(() => parseArguments(['catalog', 'a.md', 'b.md']), DigestAdapterError);
 });
+
+test('CLI catalog, doc and validate run against a temporary archive', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'orcd-cli-'));
+  t.after(async () => { await rm(dir, { recursive: true, force: true }); });
+  await writeFile(join(dir, 'aaaaa-00001.md'), SAMPLE, 'utf8');
+
+  const logs: string[] = [];
+  const original = console.log;
+  console.log = (...args: unknown[]) => { logs.push(args.map(String).join(' ')); };
+  t.after(() => { console.log = original; });
+
+  assert.equal(await run(['catalog', '--dir', dir]), 0);
+  assert.deepEqual(logs, ['aaaaa-00001.md']);
+
+  logs.length = 0;
+  assert.equal(await run(['validate', '--dir', dir]), 0);
+  assert.match(logs[0], /^aaaaa-00001\.md: OK \(1 items/);
+
+  logs.length = 0;
+  assert.equal(await run(['doc', '--dir', dir, 'aaaaa-00001.md']), 0);
+  assert.equal(JSON.parse(logs[0]).metadata.title, '2026 Test Digest Issue');
+
+  await assert.rejects(() => run(['validate', '--dir', dir, 'missing.md']), /No matching legacy archive entry/);
+});
