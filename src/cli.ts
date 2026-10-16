@@ -100,3 +100,15 @@ export async function run(argv: readonly string[]): Promise<number> {
   }
   return failures > 0 ? 1 : 0;
 }
+
+const isMain = process.argv[1] !== undefined &&
+  import.meta.filename === process.argv[1];
+
+if (isMain) {
+  run(process.argv.slice(2))
+    .then((code) => { process.exitCode = code; })
+    .catch((cause: unknown) => {
+      console.error(cause instanceof DigestError ? JSON.stringify(cause.toJSON()) : String(cause));
+      process.exitCode = 1;
+    });
+}
