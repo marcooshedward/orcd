@@ -38,3 +38,22 @@ test('field helpers locate line numbers and trimmed values', () => {
   assert.equal(findFieldValue(lines, '缺少：'), null);
   assert.deepEqual(findAllFieldLines(lines, '｜来源：'), [5, 6]);
 });
+
+test('utf8ByteLength counts multibyte characters and diagnosticText truncates', () => {
+  assert.equal(utf8ByteLength('中文'), 6);
+  assert.equal(diagnosticText('  a\n  b  '), 'a b');
+  assert.ok(diagnosticText('x'.repeat(300), 10).length <= 10);
+});
+
+test('inspectSourceUrl enforces HTTPS and GitHub allowlist', () => {
+  const info = inspectSourceUrl('https://github.com/org/repo/blob/main/file.md?/ab=cd');
+  assert.equal(info?.host, 'github.com');
+  assert.equal(info?.kind, 'blob');
+  assert.equal(inspectSourceUrl('https://github.com/org/repo/commit/abc123')?.kind, 'commit');
+  assert.equal(inspectSourceUrl('https://github.com/org/repo/tree/main')?.kind, 'other');
+  assert.equal(isAllowedSourceUrl('http://github.com/org/repo/blob/main/a'), false);
+  assert.equal(isAllowedSourceUrl('https://evil.example/blob/main/a'), false);
+  assert.equal(isAllowedSourceUrl('https://github.com/a b'), false);
+  assert.equal(isAllowedSourceUrl('not-a-url'), false);
+  assert.equal(isAllowedSourceUrl(''), false);
+});
