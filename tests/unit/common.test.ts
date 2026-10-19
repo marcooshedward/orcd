@@ -57,3 +57,15 @@ test('inspectSourceUrl enforces HTTPS and GitHub allowlist', () => {
   assert.equal(isAllowedSourceUrl('not-a-url'), false);
   assert.equal(isAllowedSourceUrl(''), false);
 });
+
+test('error hierarchy preserves code, details and JSON shape', () => {
+  const parse = new DigestParseError('bad', { line: 2 });
+  const validation = new DigestValidationError('INVALID_URL', 'bad url');
+  const adapter = new DigestAdapterError('IO_ERROR', 'cannot read');
+  assert.ok(parse instanceof DigestError);
+  assert.equal(parse.name, 'DigestParseError');
+  assert.equal(parse.code, 'INVALID_INPUT');
+  assert.deepEqual(parse.toJSON().details, { line: 2 });
+  assert.equal(validation.code, 'INVALID_URL');
+  assert.equal(adapter.code, 'IO_ERROR');
+});
