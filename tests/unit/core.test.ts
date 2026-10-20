@@ -87,3 +87,44 @@ test('parseDigestDocument rejects missing or out-of-order sections', () => {
   ].join('\n');
   assert.throws(() => parseDigestDocument(reversed, 'reversed.md'), DigestParseError);
 });
+
+test('parseDigestDocument rejects orphan citations and unpaired headlines', () => {
+  const orphan = makeDocument({ raw: [
+    'Title',
+    '更新时间：2026-09-24 21:24',
+    '栏目：AI Builders Digest 主题：T',
+    '摘要',
+    'S',
+    '正文',
+    'B',
+    'AI Builders Digest 今日热点快报',
+    '｜来源：https://github.com/org/repo/blob/main/a.md',
+  ].join('\n') });
+  assert.throws(() => parseDigestDocument(orphan), /without a preceding headline/);
+
+  const unpaired = makeDocument({ raw: [
+    'Title',
+    '更新时间：2026-09-24 21:24',
+    '栏目：AI Builders Digest 主题：T',
+    '摘要',
+    'S',
+    '正文',
+    'B',
+    'AI Builders Digest 今日热点快报',
+    'A headline with no citation',
+  ].join('\n') });
+  assert.throws(() => parseDigestDocument(unpaired), /Headline without a citation/);
+});
+
+test('parseDigestDocument enforces size limits and strict URL policy', () => {
+  assert.throws(() => parseDigestDocument('x'.repeat(100), 'big.md', { maxBytes: 10 }), /exceeds the maximum allowed size/);
+  const badUrl = makeDocument({ raw: makeDocument().replace(
+    'https://github.com/org/repo/blob/main/a.md?/GU2=z5B',
+    'http://example.com/unsafe',
+  ) });
+  assert.throws(() => parseDigestDocument(badUrl), /disallowed host/);
+  const lenient = parseDigestDocument(badUrl, 'lenient.md', { strictUrls: false });
+  const report = validateDigestDocument(lenient);
+  assert.equal(report.valid, false);
+  assert.ok(report.issues.some((issue) => issue.code === 'INVALID_URL'));
+});
