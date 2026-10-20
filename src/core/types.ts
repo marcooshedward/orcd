@@ -5,6 +5,7 @@
  * @imports common/url (type only)
  */
 
+import type { ValidationErrorCode } from '../common/errors/codes.ts';
 import type { SourceUrlKind } from '../common/url.ts';
 
 /** A single headline plus its `｜来源：` citation. */
