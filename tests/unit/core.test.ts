@@ -128,3 +128,29 @@ test('parseDigestDocument enforces size limits and strict URL policy', () => {
   assert.equal(report.valid, false);
   assert.ok(report.issues.some((issue) => issue.code === 'INVALID_URL'));
 });
+
+test('validateDigestDocument reports duplicates, bad timestamps and empty sections', () => {
+  const raw = makeDocument({ raw: [
+    'Title',
+    '更新时间：not-a-date',
+    '栏目：AI Builders Digest 主题：T',
+    '摘要',
+    '正文',
+    'AI Builders Digest 今日热点快报',
+    'Headline A',
+    '｜来源：https://github.com/org/repo/blob/main/a.md',
+    'Headline B',
+    '｜来源：https://github.com/org/repo/blob/main/a.md',
+    'Headline C',
+    '｜来源：https://github.com/org/repo/tree/main/a.md',
+  ].join('\n') });
+  const doc: DigestDocument = parseDigestDocument(raw, 'invalid.md');
+  const report = validateDigestDocument(doc);
+  const codes = report.issues.map((issue) => issue.code);
+  assert.equal(report.valid, false);
+  assert.ok(codes.includes('INVALID_TIMESTAMP'));
+  assert.ok(codes.includes('MISSING_SUMMARY'));
+  assert.ok(codes.includes('MISSING_BODY'));
+  assert.ok(codes.includes('DUPLICATE_SOURCE'));
+  assert.ok(codes.includes('INVALID_URL'));
+});
