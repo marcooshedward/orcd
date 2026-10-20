@@ -61,3 +61,29 @@ test('parseDigestDocument extracts metadata, sections and items in order', () =>
     uniqueSourceCount: 2,
   });
 });
+
+test('parseDigestDocument normalizes CRLF input', () => {
+  const doc = parseDigestDocument(makeDocument().replace(/\n/g, '\r\n'), 'crlf.md');
+  assert.equal(doc.items.length, 2);
+  assert.equal(validateDigestDocument(doc).valid, true);
+});
+
+test('parseDigestDocument rejects empty input, missing metadata and bad header order', () => {
+  assert.throws(() => parseDigestDocument('', 'empty.md'), DigestParseError);
+  assert.throws(() => parseDigestDocument('Title\n摘要\n正文\nAI Builders Digest 今日热点快报', 'no-meta.md'), DigestParseError);
+  assert.throws(() => parseDigestDocument('更新时间：2026-09-24 21:24\nTitle\n栏目：AI Builders Digest 主题：T', 'order.md'), DigestParseError);
+  assert.throws(() => parseDigestDocument('Title\n更新时间：2026-09-24 21:24\n栏目：AI Builders Digest', 'no-topic.md'), DigestParseError);
+});
+
+test('parseDigestDocument rejects missing or out-of-order sections', () => {
+  assert.throws(() => parseDigestDocument('Title\n更新时间：2026-09-24 21:24\n栏目：AI Builders Digest 主题：T\n摘要', 'partial.md'), DigestParseError);
+  const reversed = [
+    'Title',
+    '更新时间：2026-09-24 21:24',
+    '栏目：AI Builders Digest 主题：T',
+    '正文',
+    '摘要',
+    'AI Builders Digest 今日热点快报',
+  ].join('\n');
+  assert.throws(() => parseDigestDocument(reversed, 'reversed.md'), DigestParseError);
+});
