@@ -33,3 +33,31 @@ function makeDocument(overrides: Partial<{ raw: string; id: string }> = {}): str
     '',
   ].join('\n');
 }
+
+test('parseDigestDocument extracts metadata, sections and items in order', () => {
+  const doc = parseDigestDocument(makeDocument(), 'sample-00001.md');
+  assert.equal(doc.id, 'sample-00001.md');
+  assert.deepEqual(doc.metadata, {
+    title: '2026 Test Digest Issue',
+    updatedAt: '2026-09-24 21:24',
+    column: 'AI Builders Digest',
+    topic: 'Test topic',
+  });
+  assert.deepEqual(doc.summary, ['A concise summary.']);
+  assert.deepEqual(doc.body, ['A detailed paragraph.']);
+  assert.deepEqual(doc.headings, { summary: 7, body: 11, digest: 15 });
+  assert.equal(doc.items.length, 2);
+  assert.equal(doc.items[0].line, 19);
+  assert.equal(doc.items[0].headline, 'First headline.');
+  assert.equal(doc.items[0].url.kind, 'blob');
+  assert.equal(doc.items[1].url.kind, 'commit');
+
+  const report = validateDigestDocument(doc);
+  assert.equal(report.valid, true);
+  assert.deepEqual(report.stats, {
+    itemCount: 2,
+    blobCount: 1,
+    commitCount: 1,
+    uniqueSourceCount: 2,
+  });
+});
