@@ -49,7 +49,7 @@ export interface DigestDocument {
 
 /** A single validation problem with a stable code and location. */
 export interface ValidationIssue {
-  readonly code: string;
+  readonly code: ValidationErrorCode;
   readonly message: string;
   readonly field?: string;
   readonly line?: number;
