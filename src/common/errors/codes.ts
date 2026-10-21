@@ -29,3 +29,25 @@ export type ValidationErrorCode =
   | 'EMPTY_SOURCE'
   | 'INVALID_URL'
   | 'DUPLICATE_SOURCE';
+
+/** Broad classification used by callers to decide how to react to a failure. */
+export type ErrorCategory = 'input' | 'config' | 'structure' | 'reference' | 'io' | 'internal';
+
+/** Single authoritative description of an error code. */
+export interface ErrorCodeDescriptor {
+  readonly code: DigestErrorCode;
+  readonly category: ErrorCategory;
+  /** Suggested CLI exit status when this error terminates a command. */
+  readonly exitCode: number;
+  readonly retryable: boolean;
+  readonly description: string;
+}
+
+/** Single authoritative description of a validation issue code. */
+export interface ValidationCodeDescriptor {
+  readonly code: ValidationErrorCode;
+  readonly field: string;
+  readonly description: string;
+}
+
+/** Ordered catalog of every `DigestErrorCode`. */
