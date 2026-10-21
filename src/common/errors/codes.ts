@@ -93,3 +93,21 @@ export const ERROR_CODE_CATALOG: Readonly<Record<DigestErrorCode, ErrorCodeDescr
     description: 'An unexpected exception was normalized into the shared error model.',
   },
 };
+
+/** Ordered catalog of every validation issue code. */
+export const VALIDATION_CODE_CATALOG: Readonly<Record<ValidationErrorCode, ValidationCodeDescriptor>> = {
+  PARSE_ERROR: { code: 'PARSE_ERROR', field: 'document', description: 'Document could not be parsed.' },
+  INVALID_TIMESTAMP: { code: 'INVALID_TIMESTAMP', field: 'metadata.updatedAt', description: '更新时间 does not match YYYY-MM-DD HH:mm.' },
+  MISSING_TITLE: { code: 'MISSING_TITLE', field: 'metadata.title', description: 'Document title is blank.' },
+  MISSING_SUMMARY: { code: 'MISSING_SUMMARY', field: 'summary', description: '摘要 section has no content.' },
+  MISSING_BODY: { code: 'MISSING_BODY', field: 'body', description: '正文 section has no content.' },
+  EMPTY_HEADLINE: { code: 'EMPTY_HEADLINE', field: 'items', description: 'Headline preceding a citation is empty.' },
+  EMPTY_SOURCE: { code: 'EMPTY_SOURCE', field: 'items', description: 'Citation URL is empty.' },
+  INVALID_URL: { code: 'INVALID_URL', field: 'items', description: 'Citation URL is disallowed or not a /blob/ or /commit/ resource.' },
+  DUPLICATE_SOURCE: { code: 'DUPLICATE_SOURCE', field: 'items', description: 'Citation URL is duplicated.' },
+};
+
+/** All exception codes in catalog order. */
+export const ERROR_CODES: readonly DigestErrorCode[] = Object.keys(ERROR_CODE_CATALOG) as DigestErrorCode[];
+
+/** All validation codes in catalog order. */
