@@ -1,8 +1,8 @@
 /**
  * @module common/errors
  * @layer common
- * @responsibility Typed, machine-readable error hierarchy shared by all layers.
- * @imports None. This is a leaf module.
+ * @responsibility Public barrel for the unified error codes, hierarchy and result convention.
+ * @imports common/errors/*
  */
 
 /** Stable error codes surfaced by CLI, adapters and tests. */
