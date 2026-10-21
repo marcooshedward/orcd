@@ -111,3 +111,31 @@ export const VALIDATION_CODE_CATALOG: Readonly<Record<ValidationErrorCode, Valid
 export const ERROR_CODES: readonly DigestErrorCode[] = Object.keys(ERROR_CODE_CATALOG) as DigestErrorCode[];
 
 /** All validation codes in catalog order. */
+export const VALIDATION_CODES: readonly ValidationErrorCode[] =
+  Object.keys(VALIDATION_CODE_CATALOG) as ValidationErrorCode[];
+
+/** Runtime guard for untrusted strings claiming to be an error code. */
+export function isDigestErrorCode(value: string): value is DigestErrorCode {
+  return Object.hasOwn(ERROR_CODE_CATALOG, value);
+}
+
+/** Runtime guard for untrusted strings claiming to be a validation issue code. */
+export function isValidationErrorCode(value: string): value is ValidationErrorCode {
+  return Object.hasOwn(VALIDATION_CODE_CATALOG, value);
+}
+
+/** Look up the descriptor for a code, falling back to `INTERNAL_ERROR`. */
+export function getErrorDescriptor(code: DigestErrorCode): ErrorCodeDescriptor {
+  return ERROR_CODE_CATALOG[code] ?? ERROR_CODE_CATALOG.INTERNAL_ERROR;
+}
+
+/** Map any thrown value to a stable CLI exit code. */
+export function exitCodeForError(cause: unknown, fallback = 1): number {
+  if (typeof cause === 'object' && cause !== null && 'code' in cause) {
+    const { code } = cause as { code: unknown };
+    if (typeof code === 'string' && isDigestErrorCode(code)) {
+      return getErrorDescriptor(code).exitCode;
+    }
+  }
+  return fallback;
+}
