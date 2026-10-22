@@ -75,7 +75,7 @@ function parseMetadata(lines: readonly string[], id: string, maxDiagnosticText: 
       titleLine: titleLine + 1,
       updatedLine,
       columnLine,
-    });
+    }, 'INVALID_SECTION');
   }
 
   const columnText = findFieldValue(lines, FIELD_PREFIXES.column) ?? '';
