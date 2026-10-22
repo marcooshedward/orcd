@@ -28,7 +28,11 @@ import type { DigestDocument, DigestItem, DigestMetadata } from './types.ts';
 export interface ParseOptions {
   /** Maximum raw UTF-8 byte length; defaults to `DEFAULT_CONFIG.maxDocumentBytes`. */
   readonly maxBytes?: number;
-  /** Require citation URLs to be valid allowed hosts; defaults to true. */
+  /** Maximum citation lines; defaults to `DEFAULT_CONFIG.maxSourceLines`. */
+  readonly maxSourceLines?: number;
+  /** Maximum characters echoed in diagnostics; defaults to `DEFAULT_CONFIG.maxDiagnosticText`. */
+  readonly maxDiagnosticText?: number;
+  /** Require citation URLs to be valid allowed hosts; defaults to `DEFAULT_CONFIG.strictUrls`. */
   readonly strictUrls?: boolean;
 }
 
