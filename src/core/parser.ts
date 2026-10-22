@@ -7,8 +7,6 @@
 
 import {
   FIELD_PREFIXES,
-  MAX_DOCUMENT_BYTES,
-  MAX_SOURCE_LINES,
   SECTION_HEADINGS,
   DIGEST_COLUMN,
 } from '../common/constants.ts';
