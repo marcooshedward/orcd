@@ -36,6 +36,16 @@ export interface ParseOptions {
   readonly strictUrls?: boolean;
 }
 
+/** Resolve parse options against the shared default configuration. */
+export function resolveParseOptions(options: ParseOptions = {}): Required<ParseOptions> {
+  return {
+    maxBytes: options.maxBytes ?? DEFAULT_CONFIG.maxDocumentBytes,
+    maxSourceLines: options.maxSourceLines ?? DEFAULT_CONFIG.maxSourceLines,
+    maxDiagnosticText: options.maxDiagnosticText ?? DEFAULT_CONFIG.maxDiagnosticText,
+    strictUrls: options.strictUrls ?? DEFAULT_CONFIG.strictUrls,
+  };
+}
+
 type SectionKey = 'summary' | 'body' | 'digest';
 
 const SECTION_BY_HEADING: Readonly<Record<string, SectionKey>> = {
