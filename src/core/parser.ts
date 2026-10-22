@@ -85,8 +85,8 @@ function parseMetadata(lines: readonly string[], id: string, maxDiagnosticText: 
     throw new DigestParseError('Column header is missing the topic marker', {
       id,
       line: columnLine,
-      value: diagnosticText(columnText),
-    });
+      value: diagnosticText(columnText, maxDiagnosticText),
+    }, 'MISSING_FIELD');
   }
 
   const column = columnText.slice(0, topicIndex).trim();
