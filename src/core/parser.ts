@@ -67,7 +67,7 @@ function parseMetadata(lines: readonly string[], id: string, maxDiagnosticText: 
       id,
       missingUpdatedAt: updatedLine === -1,
       missingColumn: columnLine === -1,
-    });
+    }, 'MISSING_FIELD');
   }
   if (updatedLine <= titleLine || columnLine <= updatedLine) {
     throw new DigestParseError('Metadata must follow title in order', {
