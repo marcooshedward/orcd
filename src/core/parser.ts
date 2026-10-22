@@ -95,9 +95,9 @@ function parseMetadata(lines: readonly string[], id: string, maxDiagnosticText: 
     throw new DigestParseError('Column or topic value is invalid', {
       id,
       line: columnLine,
-      column: diagnosticText(column),
-      topic: diagnosticText(topic),
-    });
+      column: diagnosticText(column, maxDiagnosticText),
+      topic: diagnosticText(topic, maxDiagnosticText),
+    }, 'MISSING_FIELD');
   }
 
   return {
