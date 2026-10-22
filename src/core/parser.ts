@@ -127,7 +127,7 @@ function parseItems(
         throw new DigestParseError('Citation line without a preceding headline', {
           id,
           line: lineNumber,
-        });
+        }, 'INVALID_SOURCE');
       }
       const raw = line.slice(FIELD_PREFIXES.source.length).trim();
       const info: SourceUrlInfo | null = inspectSourceUrl(raw);
