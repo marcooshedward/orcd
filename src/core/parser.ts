@@ -112,7 +112,7 @@ function parseItems(
   lines: readonly string[],
   startLine: number,
   id: string,
-  strictUrls: boolean,
+  options: Required<ParseOptions>,
 ): DigestItem[] {
   const items: DigestItem[] = [];
   let pendingHeadline: string | null = null;
