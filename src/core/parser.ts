@@ -20,6 +20,7 @@ import {
   splitLines,
   utf8ByteLength,
 } from '../common/text.ts';
+import { err, ok, type Result } from '../common/errors/result.ts';
 import { inspectSourceUrl, type SourceUrlInfo } from '../common/url.ts';
 import type { DigestDocument, DigestItem, DigestMetadata } from './types.ts';
 
