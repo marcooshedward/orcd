@@ -26,7 +26,7 @@ import type { DigestDocument, DigestItem, DigestMetadata } from './types.ts';
 
 /** Parse options that can be tightened by callers without changing defaults. */
 export interface ParseOptions {
-  /** Maximum raw UTF-8 byte length; defaults to `MAX_DOCUMENT_BYTES`. */
+  /** Maximum raw UTF-8 byte length; defaults to `DEFAULT_CONFIG.maxDocumentBytes`. */
   readonly maxBytes?: number;
   /** Require citation URLs to be valid allowed hosts; defaults to true. */
   readonly strictUrls?: boolean;
