@@ -237,7 +237,7 @@ export function parseDigestDocument(
       summary: headings.summary,
       body: headings.body,
       digest: headings.digest,
-    });
+    }, 'INVALID_SECTION');
   }
   if (!(headings.summary < headings.body && headings.body < headings.digest)) {
     throw new DigestParseError('Section headings are out of order', { id, headings });
