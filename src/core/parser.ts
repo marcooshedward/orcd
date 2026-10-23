@@ -186,8 +186,7 @@ export function parseDigestDocument(
     throw new DigestParseError('Input must be a string', { id });
   }
 
-  const maxBytes = options.maxBytes ?? MAX_DOCUMENT_BYTES;
-  const strictUrls = options.strictUrls ?? true;
+  const resolved = resolveParseOptions(options);
   const byteLength = utf8ByteLength(raw);
   if (byteLength > maxBytes) {
     throw new DigestParseError('Document exceeds the maximum allowed size', {
