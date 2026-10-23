@@ -166,8 +166,8 @@ function parseItems(
     throw new DigestParseError('Headline without a citation line', {
       id,
       line: pendingLine,
-      headline: diagnosticText(pendingHeadline),
-    });
+      headline: diagnosticText(pendingHeadline, options.maxDiagnosticText),
+    }, 'INVALID_SOURCE');
   }
 
   return items;
