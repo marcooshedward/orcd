@@ -131,7 +131,7 @@ function parseItems(
       }
       const raw = line.slice(FIELD_PREFIXES.source.length).trim();
       const info: SourceUrlInfo | null = inspectSourceUrl(raw);
-      if (strictUrls && info === null) {
+      if (options.strictUrls && info === null) {
         throw new DigestParseError('Citation URL is invalid or uses a disallowed host', {
           id,
           line: lineNumber,
