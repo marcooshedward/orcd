@@ -148,7 +148,7 @@ function parseItems(
       });
       pendingHeadline = null;
       pendingLine = -1;
-      if (items.length > MAX_SOURCE_LINES) {
+      if (items.length > options.maxSourceLines) {
         throw new DigestParseError('Document exceeds the maximum citation count', {
           id,
           limit: MAX_SOURCE_LINES,
