@@ -197,7 +197,7 @@ export function parseDigestDocument(
   }
 
   const lines = splitLines(raw);
-  const metadata = parseMetadata(lines, id);
+  const metadata = parseMetadata(lines, id, resolved.maxDiagnosticText);
   const headings: Record<SectionKey, number> = { summary: -1, body: -1, digest: -1 };
   const sectionParagraphs: Record<SectionKey, string[]> = {
     summary: [],
