@@ -243,7 +243,7 @@ export function parseDigestDocument(
     throw new DigestParseError('Section headings are out of order', { id, headings }, 'INVALID_SECTION');
   }
 
-  const items = parseItems(lines, headings.digest, id, strictUrls);
+  const items = parseItems(lines, headings.digest, id, resolved);
 
   return {
     id,
