@@ -188,7 +188,7 @@ export function parseDigestDocument(
 
   const resolved = resolveParseOptions(options);
   const byteLength = utf8ByteLength(raw);
-  if (byteLength > maxBytes) {
+  if (byteLength > resolved.maxBytes) {
     throw new DigestParseError('Document exceeds the maximum allowed size', {
       id,
       bytes: byteLength,
