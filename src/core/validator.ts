@@ -6,6 +6,9 @@
  */
 
 import { UPDATED_AT_PATTERN } from '../common/constants.ts';
+import { DEFAULT_CONFIG } from '../common/config/defaults.ts';
+import { VALIDATION_CODE_CATALOG } from '../common/errors/codes.ts';
+import { ok, type Result } from '../common/errors/result.ts';
 import { diagnosticText } from '../common/text.ts';
 import { inspectSourceUrl } from '../common/url.ts';
 import type { DigestDocument, ValidationIssue, ValidationReport } from './types.ts';
