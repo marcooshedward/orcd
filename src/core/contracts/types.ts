@@ -20,3 +20,30 @@ export interface SourceEntry {
   /** Location understood by the `DocumentSource` that produced the entry. */
   readonly path: string;
 }
+
+/**
+ * Inbound port for archive discovery and content loading.
+ * Implementations live in `src/adapters/`; the pipeline never imports filesystem APIs.
+ */
+export interface DocumentSource {
+  /** Human-readable adapter identifier for diagnostics. */
+  readonly kind: string;
+  /** Return entries in a deterministic order; throws `DigestError` on I/O failure. */
+  list(): Promise<readonly SourceEntry[]>;
+  /** Return the raw document text; throws `DigestError` when unreadable or invalid. */
+  read(entry: SourceEntry): Promise<string>;
+}
+
+/** A single structured output event emitted by the pipeline. */
+export type OutputEvent =
+  | { readonly kind: 'catalog-entry'; readonly id: string }
+  | { readonly kind: 'document-json'; readonly id: string; readonly document: DigestDocument }
+  | { readonly kind: 'validation-report'; readonly id: string; readonly report: ValidationReport }
+  | { readonly kind: 'parse-error'; readonly id: string; readonly report: ValidationReport };
+
+/** Outbound port for rendering pipeline results; adapters translate events to output. */
+export interface ReportSink {
+  emit(event: OutputEvent): void;
+}
+
+/** Name of a processing stage in the document lifecycle. */
