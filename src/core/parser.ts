@@ -135,8 +135,8 @@ function parseItems(
         throw new DigestParseError('Citation URL is invalid or uses a disallowed host', {
           id,
           line: lineNumber,
-          source: diagnosticText(raw),
-        });
+          source: diagnosticText(raw, options.maxDiagnosticText),
+        }, 'INVALID_URL');
       }
       items.push({
         line: pendingLine,
