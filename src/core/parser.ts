@@ -192,7 +192,7 @@ export function parseDigestDocument(
     throw new DigestParseError('Document exceeds the maximum allowed size', {
       id,
       bytes: byteLength,
-      limit: maxBytes,
+      limit: resolved.maxBytes,
     });
   }
 
