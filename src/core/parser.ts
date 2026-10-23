@@ -258,3 +258,17 @@ export function parseDigestDocument(
     },
   };
 }
+
+/** Non-throwing counterpart to `parseDigestDocument` using the shared Result convention. */
+export function tryParseDigestDocument(
+  raw: string,
+  id = 'inline',
+  options: ParseOptions = {},
+): Result<DigestDocument, DigestParseError> {
+  try {
+    return ok(parseDigestDocument(raw, id, options));
+  } catch (cause) {
+    if (cause instanceof DigestParseError) return err(cause);
+    return err(new DigestParseError('Unexpected parse failure', { id }, 'INTERNAL_ERROR', cause));
+  }
+}
