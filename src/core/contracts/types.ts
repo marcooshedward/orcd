@@ -71,3 +71,28 @@ export type DocumentPhase =
   | 'failed';
 
 /** Optional observer for state transitions and propagated failures. */
+export interface PipelineObserver {
+  onStage(record: StageRecord): void;
+  onError(cause: DigestError, context: string): void;
+}
+
+/** Classification of a single document's processing result. */
+export type DocumentStatus = 'ok' | 'invalid' | 'parse-error' | 'load-error';
+
+/** Complete, inspectable result of processing one document. */
+export interface DocumentOutcome {
+  readonly id: string;
+  readonly phase: DocumentPhase;
+  readonly status: DocumentStatus;
+  readonly stages: readonly StageRecord[];
+  readonly document?: DigestDocument;
+  readonly report?: ValidationReport;
+  readonly error?: DigestError;
+}
+
+/** Request describing what the pipeline should run and against which archive. */
+export interface PipelineRequest {
+  readonly command: PipelineCommand;
+  readonly archiveDir: string;
+  readonly target?: string;
+}
