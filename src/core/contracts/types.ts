@@ -96,3 +96,27 @@ export interface PipelineRequest {
   readonly archiveDir: string;
   readonly target?: string;
 }
+
+/** Injected dependencies required by `executePipeline`. */
+export interface PipelineDependencies {
+  readonly source: DocumentSource;
+  readonly sink: ReportSink;
+  readonly options?: import('./options.ts').ParseOptions;
+  readonly observer?: PipelineObserver;
+}
+
+/** Aggregated outcome of one pipeline invocation. */
+export interface PipelineOutcome {
+  readonly command: PipelineCommand;
+  readonly discovered: number;
+  readonly processed: number;
+  readonly failures: number;
+  readonly exitCode: number;
+  readonly outcomes: readonly DocumentOutcome[];
+}
+
+/** Issue code used when a document fails before semantic validation completes. */
+export type PipelineFailureCode = Extract<ValidationErrorCode, 'PARSE_ERROR'>;
+
+/** Typed result returned by the top-level pipeline orchestrator. */
+export type PipelineResult = Result<PipelineOutcome, DigestError>;
