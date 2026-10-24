@@ -47,3 +47,27 @@ export interface ReportSink {
 }
 
 /** Name of a processing stage in the document lifecycle. */
+export type StageName = 'discover' | 'load' | 'parse' | 'validate' | 'emit';
+
+/** Outcome of one stage execution. */
+export type StageStatus = 'succeeded' | 'failed' | 'skipped';
+
+/** Immutable record of one stage transition, delivered to observers. */
+export interface StageRecord {
+  readonly documentId: string;
+  readonly stage: StageName;
+  readonly status: StageStatus;
+  readonly errorCode?: DigestErrorCode;
+  readonly message?: string;
+}
+
+/** Lifecycle phase of one document; `emitted` and `failed` are terminal. */
+export type DocumentPhase =
+  | 'discovered'
+  | 'loaded'
+  | 'parsed'
+  | 'validated'
+  | 'emitted'
+  | 'failed';
+
+/** Optional observer for state transitions and propagated failures. */
