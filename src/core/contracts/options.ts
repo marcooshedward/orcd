@@ -28,3 +28,13 @@ export interface ResolvedParseOptions {
   readonly maxDiagnosticText: number;
   readonly strictUrls: boolean;
 }
+
+/** Resolve parse options against the shared default configuration. */
+export function resolveParseOptions(options: ParseOptions = {}): ResolvedParseOptions {
+  return {
+    maxBytes: options.maxBytes ?? DEFAULT_CONFIG.maxDocumentBytes,
+    maxSourceLines: options.maxSourceLines ?? DEFAULT_CONFIG.maxSourceLines,
+    maxDiagnosticText: options.maxDiagnosticText ?? DEFAULT_CONFIG.maxDiagnosticText,
+    strictUrls: options.strictUrls ?? DEFAULT_CONFIG.strictUrls,
+  };
+}
