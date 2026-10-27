@@ -10,3 +10,21 @@ import { DigestConfigError } from '../../common/errors/hierarchy.ts';
 import { err, ok, type Result } from '../../common/errors/result.ts';
 
 /** Parse options that can be tightened by callers without changing defaults. */
+export interface ParseOptions {
+  /** Maximum raw UTF-8 byte length; defaults to `DEFAULT_CONFIG.maxDocumentBytes`. */
+  readonly maxBytes?: number;
+  /** Maximum citation lines; defaults to `DEFAULT_CONFIG.maxSourceLines`. */
+  readonly maxSourceLines?: number;
+  /** Maximum characters echoed in diagnostics; defaults to `DEFAULT_CONFIG.maxDiagnosticText`. */
+  readonly maxDiagnosticText?: number;
+  /** Require citation URLs to be valid allowed hosts; defaults to `DEFAULT_CONFIG.strictUrls`. */
+  readonly strictUrls?: boolean;
+}
+
+/** Fully resolved parse options. */
+export interface ResolvedParseOptions {
+  readonly maxBytes: number;
+  readonly maxSourceLines: number;
+  readonly maxDiagnosticText: number;
+  readonly strictUrls: boolean;
+}
