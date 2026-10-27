@@ -38,3 +38,15 @@ export function resolveParseOptions(options: ParseOptions = {}): ResolvedParseOp
     strictUrls: options.strictUrls ?? DEFAULT_CONFIG.strictUrls,
   };
 }
+
+/** Derive parse options from a fully resolved runtime configuration. */
+export function parseOptionsFromConfig(config: DigestConfig): ResolvedParseOptions {
+  return {
+    maxBytes: config.maxDocumentBytes,
+    maxSourceLines: config.maxSourceLines,
+    maxDiagnosticText: config.maxDiagnosticText,
+    strictUrls: config.strictUrls,
+  };
+}
+
+/** Validate explicit numeric options; non-throwing counterpart to option resolution. */
