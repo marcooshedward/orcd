@@ -21,6 +21,7 @@ import {
 } from '../common/text.ts';
 import { err, ok, type Result } from '../common/errors/result.ts';
 import { inspectSourceUrl, type SourceUrlInfo } from '../common/url.ts';
+import { resolveParseOptions, type ParseOptions, type ResolvedParseOptions } from './contracts/index.ts';
 import type { DigestDocument, DigestItem, DigestMetadata } from './types.ts';
 
 /** Parse options that can be tightened by callers without changing defaults. */
