@@ -50,3 +50,20 @@ export function parseOptionsFromConfig(config: DigestConfig): ResolvedParseOptio
 }
 
 /** Validate explicit numeric options; non-throwing counterpart to option resolution. */
+export function checkParseOptions(options: ParseOptions): Result<ResolvedParseOptions, DigestConfigError> {
+  const resolved = resolveParseOptions(options);
+  const numeric: readonly [string, number][] = [
+    ['maxBytes', resolved.maxBytes],
+    ['maxSourceLines', resolved.maxSourceLines],
+    ['maxDiagnosticText', resolved.maxDiagnosticText],
+  ];
+  for (const [name, value] of numeric) {
+    if (!Number.isSafeInteger(value) || value < 1) {
+      return err(new DigestConfigError(`Invalid parse option ${name}: must be a positive integer`, { name, value }));
+    }
+  }
+  if (typeof resolved.strictUrls !== 'boolean') {
+    return err(new DigestConfigError('Invalid parse option strictUrls: must be a boolean', { name: 'strictUrls' }));
+  }
+  return ok(resolved);
+}
