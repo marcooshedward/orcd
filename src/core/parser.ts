@@ -10,7 +10,6 @@ import {
   SECTION_HEADINGS,
   DIGEST_COLUMN,
 } from '../common/constants.ts';
-import { DEFAULT_CONFIG } from '../common/config/defaults.ts';
 import { DigestParseError } from '../common/errors/hierarchy.ts';
 import {
   diagnosticText,
