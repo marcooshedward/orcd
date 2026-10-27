@@ -24,27 +24,7 @@ import { inspectSourceUrl, type SourceUrlInfo } from '../common/url.ts';
 import { resolveParseOptions, type ParseOptions, type ResolvedParseOptions } from './contracts/index.ts';
 import type { DigestDocument, DigestItem, DigestMetadata } from './types.ts';
 
-/** Parse options that can be tightened by callers without changing defaults. */
-export interface ParseOptions {
-  /** Maximum raw UTF-8 byte length; defaults to `DEFAULT_CONFIG.maxDocumentBytes`. */
-  readonly maxBytes?: number;
-  /** Maximum citation lines; defaults to `DEFAULT_CONFIG.maxSourceLines`. */
-  readonly maxSourceLines?: number;
-  /** Maximum characters echoed in diagnostics; defaults to `DEFAULT_CONFIG.maxDiagnosticText`. */
-  readonly maxDiagnosticText?: number;
-  /** Require citation URLs to be valid allowed hosts; defaults to `DEFAULT_CONFIG.strictUrls`. */
-  readonly strictUrls?: boolean;
-}
-
-/** Resolve parse options against the shared default configuration. */
-export function resolveParseOptions(options: ParseOptions = {}): Required<ParseOptions> {
-  return {
-    maxBytes: options.maxBytes ?? DEFAULT_CONFIG.maxDocumentBytes,
-    maxSourceLines: options.maxSourceLines ?? DEFAULT_CONFIG.maxSourceLines,
-    maxDiagnosticText: options.maxDiagnosticText ?? DEFAULT_CONFIG.maxDiagnosticText,
-    strictUrls: options.strictUrls ?? DEFAULT_CONFIG.strictUrls,
-  };
-}
+export { resolveParseOptions, type ParseOptions, type ResolvedParseOptions };
 
 type SectionKey = 'summary' | 'body' | 'digest';
 
