@@ -92,7 +92,7 @@ function parseItems(
   lines: readonly string[],
   startLine: number,
   id: string,
-  options: Required<ParseOptions>,
+  options: ResolvedParseOptions,
 ): DigestItem[] {
   const items: DigestItem[] = [];
   let pendingHeadline: string | null = null;
