@@ -32,3 +32,27 @@ function emptyReport(message: string): ValidationReport {
   };
 }
 
+function observeStage(deps: PipelineDependencies, record: StageRecord): void {
+  deps.observer?.onStage(record);
+}
+
+function observeError(deps: PipelineDependencies, cause: DigestError, context: string): void {
+  deps.observer?.onError(cause, context);
+}
+
+/** Mark `load` as failed and attach the normalized error to the outcome. */
+function loadFailure(outcome: DocumentOutcome, error: DigestError): DocumentOutcome {
+  const transition = fail(outcome, 'load', 'load-error', error.code, error.message);
+  return { ...transition.outcome, error };
+}
+
+/** Mark `parse` as failed and emit a structured parse-error report for presentation. */
+function parseFailure(outcome: DocumentOutcome, error: DigestError, deps: PipelineDependencies): DocumentOutcome {
+  const transition = fail(outcome, 'parse', 'parse-error', error.code, error.message);
+  const failed: DocumentOutcome = { ...transition.outcome, error };
+  deps.sink.emit({ kind: 'parse-error', id: outcome.id, report: emptyReport(error.message) });
+  observeStage(deps, transition.record);
+  return failed;
+}
+
+/** Process one entry through load -> parse -> validate/emit, recording every transition. */
