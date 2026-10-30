@@ -45,3 +45,29 @@ export function advance(
     record,
   };
 }
+
+/** Record a failed stage and move the document into a terminal `failed` phase. */
+export function fail(
+  outcome: DocumentOutcome,
+  stage: StageName,
+  status: Exclude<DocumentStatus, 'ok'>,
+  errorCode: StageRecord['errorCode'],
+  message: string,
+): Transition {
+  const record: StageRecord = {
+    documentId: outcome.id,
+    stage,
+    status: 'failed',
+    ...(errorCode !== undefined ? { errorCode } : {}),
+    message,
+  };
+  return {
+    outcome: {
+      ...outcome,
+      phase: 'failed',
+      status,
+      stages: [...outcome.stages, record],
+    },
+    record,
+  };
+}
