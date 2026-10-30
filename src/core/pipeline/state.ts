@@ -14,3 +14,19 @@ import type {
 } from '../contracts/types.ts';
 
 /** End of stage transition carrying the updated outcome. */
+export interface Transition {
+  readonly outcome: DocumentOutcome;
+  readonly record: StageRecord;
+}
+
+/** Create the initial outcome for a discovered entry. */
+export function initialOutcome(id: string): DocumentOutcome {
+  return {
+    id,
+    phase: 'discovered',
+    status: 'ok',
+    stages: [{ documentId: id, stage: 'discover', status: 'succeeded' }],
+  };
+}
+
+/** Append one stage record and advance the document phase. */
