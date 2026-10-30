@@ -167,3 +167,9 @@ export async function executePipeline(
   };
   return ok(outcome);
 }
+
+/** Resolve the process exit code for a pipeline result. */
+export function pipelineExitCode(result: PipelineResult): number {
+  if (!result.ok) return exitCodeForError(result.error);
+  return result.value.exitCode;
+}
