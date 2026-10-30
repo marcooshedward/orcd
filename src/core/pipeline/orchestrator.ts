@@ -111,3 +111,59 @@ export async function processDocument(
   observeStage(deps, emitted.stages[emitted.stages.length - 1]);
   return emitted;
 }
+
+/**
+ * Execute a full pipeline run. Discovery failures (`list` or missing target) propagate as a
+ * failed `Result`; per-document load/parse/validation failures are captured in `PipelineOutcome`.
+ */
+export async function executePipeline(
+  request: PipelineRequest,
+  deps: PipelineDependencies,
+): Promise<PipelineResult> {
+  const options = checkParseOptions(deps.options ?? {});
+  if (!options.ok) return err(options.error);
+
+  let entries: readonly SourceEntry[];
+  try {
+    entries = await deps.source.list();
+  } catch (cause) {
+    const error = toDigestError(cause, `Cannot list source: ${request.archiveDir}`);
+    observeError(deps, error, 'discover');
+    return err(error);
+  }
+
+  const selected = request.target !== undefined
+    ? entries.filter((entry) => entry.id === request.target)
+    : entries;
+
+  if (selected.length === 0) {
+    const error = new DigestAdapterError(
+      'NOT_FOUND',
+      `No matching legacy archive entry for: ${request.target ?? '(none)'}`,
+      { target: request.target ?? null, archiveDir: request.archiveDir },
+    );
+    observeError(deps, error, 'discover');
+    return err(error);
+  }
+
+  const outcomes: DocumentOutcome[] = [];
+  for (const entry of selected) {
+    if (request.command === 'catalog') {
+      deps.sink.emit({ kind: 'catalog-entry', id: entry.id });
+      outcomes.push(complete(initialOutcome(entry.id)));
+      continue;
+    }
+    outcomes.push(await processDocument(entry, deps, request.command));
+  }
+
+  const firstFailure = outcomes.find((item) => item.status !== 'ok');
+  const outcome: PipelineOutcome = {
+    command: request.command,
+    discovered: entries.length,
+    processed: outcomes.length,
+    failures: outcomes.filter((item) => item.status !== 'ok').length,
+    exitCode: firstFailure !== undefined ? exitCodeForError(firstFailure.error, 1) : 0,
+    outcomes,
+  };
+  return ok(outcome);
+}
