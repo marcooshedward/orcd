@@ -71,3 +71,9 @@ export function fail(
     record,
   };
 }
+
+/** Terminal success transition (phase `emitted`, status preserved). */
+export function complete(outcome: DocumentOutcome, status: DocumentStatus = 'ok'): DocumentOutcome {
+  const next = advance(outcome, 'emit', 'emitted');
+  return { ...next.outcome, status };
+}
