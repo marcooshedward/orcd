@@ -30,3 +30,18 @@ export function initialOutcome(id: string): DocumentOutcome {
 }
 
 /** Append one stage record and advance the document phase. */
+export function advance(
+  outcome: DocumentOutcome,
+  stage: StageName,
+  phase: DocumentPhase,
+): Transition {
+  const record: StageRecord = { documentId: outcome.id, stage, status: 'succeeded' };
+  return {
+    outcome: {
+      ...outcome,
+      phase,
+      stages: [...outcome.stages, record],
+    },
+    record,
+  };
+}
