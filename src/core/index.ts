@@ -1,8 +1,8 @@
 /**
  * @module core
  * @layer core
- * @responsibility Domain parsing and validation; depends only on common.
- * @imports common, core/*
+ * @responsibility Domain parsing, validation and orchestration; depends on common and core/contracts.
+ * @imports common, core/contracts, core/*
  */
 
 export * from './types.ts';
