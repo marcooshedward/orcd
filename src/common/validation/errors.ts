@@ -113,3 +113,22 @@ export class InputValidationError extends DigestError {
     });
   }
 }
+
+/** Produce a short, whitespace-normalized representation of an arbitrary value. */
+export function describeReceived(value: unknown, max = INVALID_VALUE_TEXT_LIMIT): string {
+  if (value === undefined) return 'undefined';
+  if (value === null) return 'null';
+  let text: string;
+  if (typeof value === 'string') text = JSON.stringify(value.slice(0, max * 2));
+  else if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') text = String(value);
+  else if (typeof value === 'function') text = `[Function ${value.name || 'anonymous'}]`;
+  else if (Array.isArray(value)) text = `[Array(${value.length})]`;
+  else {
+    try {
+      text = JSON.stringify(value) ?? Object.prototype.toString.call(value);
+    } catch {
+      text = Object.prototype.toString.call(value);
+    }
+  }
+  return diagnosticText(text, max || MAX_DIAGNOSTIC_TEXT);
+}
