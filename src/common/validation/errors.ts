@@ -28,3 +28,34 @@ export type ValidationRule =
   | 'shape'
   | 'unique'
   | 'order';
+
+/** Structured context attached to every input-validation failure. */
+export interface ValidationErrorContext {
+  /** Dot-separated path to the offending field (empty for the root value). */
+  readonly path: string;
+  /** Name of the rule that rejected the value. */
+  readonly rule: ValidationRule;
+  /** Human-readable expectation, e.g. `an integer between 1 and 1000`. */
+  readonly expected: string;
+  /** Short, sanitized rendering of the rejected value. */
+  readonly received: string;
+  /** Optional logical source identifier (document id, CLI argument, env key). */
+  readonly source?: string;
+  /** Optional 1-based line number in a source document. */
+  readonly line?: number;
+}
+
+/** Serialized form of an `InputValidationError`. */
+export interface InputValidationErrorJSON extends Record<string, unknown> {
+  name: string;
+  code: 'INVALID_INPUT';
+  message: string;
+  details: {
+    path: string;
+    rule: ValidationRule;
+    expected: string;
+    received: string;
+    source?: string;
+    line?: number;
+  };
+}
