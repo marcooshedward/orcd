@@ -59,3 +59,57 @@ export interface InputValidationErrorJSON extends Record<string, unknown> {
     line?: number;
   };
 }
+
+/**
+ * Raised when an input violates a documented boundary contract.
+ * Always carries enough context (`path`, `rule`, `expected`, `received`) to locate the fault.
+ */
+export class InputValidationError extends DigestError {
+  readonly path: string;
+  readonly rule: ValidationRule;
+  readonly expected: string;
+  readonly received: string;
+  readonly source?: string;
+  readonly line?: number;
+
+  constructor(message: string, context: ValidationErrorContext) {
+    const details: Record<string, unknown> = {
+      path: context.path,
+      rule: context.rule,
+      expected: context.expected,
+      received: context.received,
+      ...(context.source !== undefined ? { source: context.source } : {}),
+      ...(context.line !== undefined ? { line: context.line } : {}),
+    };
+    super('INVALID_INPUT', message, details);
+    this.name = 'InputValidationError';
+    this.path = context.path;
+    this.rule = context.rule;
+    this.expected = context.expected;
+    this.received = context.received;
+    if (context.source !== undefined) this.source = context.source;
+    if (context.line !== undefined) this.line = context.line;
+  }
+
+  /** Return a plain object with the locatable validation context. */
+  override toJSON(): InputValidationErrorJSON {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      details: { ...this.details } as InputValidationErrorJSON['details'],
+    };
+  }
+
+  /** Build a copy whose path is prefixed with `prefix` (e.g. while unwinding nested fields). */
+  withPathPrefix(prefix: string): InputValidationError {
+    return new InputValidationError(this.message, {
+      path: prefix === '' ? this.path : `${prefix}.${this.path}`,
+      rule: this.rule,
+      expected: this.expected,
+      received: this.received,
+      ...(this.source !== undefined ? { source: this.source } : {}),
+      ...(this.line !== undefined ? { line: this.line } : {}),
+    });
+  }
+}
