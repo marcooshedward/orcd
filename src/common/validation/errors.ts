@@ -132,3 +132,12 @@ export function describeReceived(value: unknown, max = INVALID_VALUE_TEXT_LIMIT)
   }
   return diagnosticText(text, max || MAX_DIAGNOSTIC_TEXT);
 }
+
+/** Format a validation error as a single greppable diagnostic line with its location. */
+export function formatValidationError(error: InputValidationError): string {
+  const location = error.path === '' ? '<root>' : error.path;
+  const source = error.source !== undefined ? ` (${error.source})` : '';
+  const line = error.line !== undefined ? `:${error.line}` : '';
+  return `[${error.rule}] ${location}${line}${source}: ${error.message} ` +
+    `(expected ${error.expected}, received ${error.received})`;
+}
