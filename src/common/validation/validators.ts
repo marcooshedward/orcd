@@ -125,3 +125,66 @@ export function assertNumber(value: unknown, location: ValidationLocation = {}, 
   }
   return value;
 }
+
+/** Validate a boolean flag. */
+export function assertBoolean(value: unknown, location: ValidationLocation = {}): boolean {
+  requireValue(value, location);
+  if (typeof value !== 'boolean') {
+    throw new InputValidationError('Value must be a boolean', contextOf(location, 'type', 'a boolean', value));
+  }
+  return value;
+}
+
+/** Validate membership in a fixed allowlist (enumeration). */
+export function assertEnum<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  location: ValidationLocation = {},
+): T {
+  requireValue(value, location);
+  if (typeof value !== 'string' || !(allowed as readonly string[]).includes(value)) {
+    throw new InputValidationError(
+      'Value is not an allowed option',
+      contextOf(location, 'enum', `one of: ${allowed.join(', ')}`, value),
+    );
+  }
+  return value as T;
+}
+
+/** Validate an array with optional length and uniqueness constraints. */
+export function assertArray<T>(value: unknown, location: ValidationLocation = {}, bounds: ArrayBounds = {}): T[] {
+  requireValue(value, location);
+  if (!Array.isArray(value)) {
+    throw new InputValidationError('Value must be an array', contextOf(location, 'type', 'an array', value));
+  }
+  const min = bounds.minItems ?? 0;
+  const max = bounds.maxItems;
+  if (value.length < min) {
+    throw new InputValidationError(
+      `Array has fewer than ${min} item(s)`,
+      contextOf(location, 'length', bounds.expected ?? `at least ${min} item(s)`, value),
+    );
+  }
+  if (max !== undefined && value.length > max) {
+    throw new InputValidationError(
+      `Array has more than ${max} item(s)`,
+      contextOf(location, 'length', bounds.expected ?? `at most ${max} item(s)`, value),
+    );
+  }
+  if (bounds.unique === true) {
+    const seen = new Set<unknown>();
+    for (let i = 0; i < value.length; i += 1) {
+      const key = typeof value[i] === 'string' ? value[i] : JSON.stringify(value[i]);
+      if (seen.has(key)) {
+        throw new InputValidationError('Array contains duplicate entries', contextOf(
+          { ...location, path: `${location.path ?? ''}[${i}]` },
+          'unique',
+          'distinct entries',
+          value[i],
+        ));
+      }
+      seen.add(key);
+    }
+  }
+  return value as T[];
+}
