@@ -66,8 +66,20 @@ export function validateParseOptions(options: ParseOptions = {}): ResolvedParseO
       expected: `an integer between ${bounds.min} and ${bounds.max}`,
     });
   }
-  if (typeof resolved.strictUrls !== 'boolean') {
-    return err(new DigestConfigError('Invalid parse option strictUrls: must be a boolean', { name: 'strictUrls' }));
+  assertBoolean(resolved.strictUrls, { path: 'strictUrls', source: 'parseOptions' });
+  return resolved;
+}
+
+/** Validate explicit numeric options; non-throwing counterpart to option resolution. */
+export function checkParseOptions(options: ParseOptions): Result<ResolvedParseOptions, DigestConfigError> {
+  try {
+    return ok(validateParseOptions(options));
+  } catch (cause) {
+    if (!(cause instanceof InputValidationError)) throw cause;
+    return err(new DigestConfigError(cause.message, {
+      ...cause.details,
+      name: cause.path,
+    }));
   }
   return ok(resolved);
 }
