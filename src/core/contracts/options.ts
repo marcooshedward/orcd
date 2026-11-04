@@ -50,8 +50,8 @@ export function parseOptionsFromConfig(config: DigestConfig): ResolvedParseOptio
   };
 }
 
-/** Validate explicit numeric options; non-throwing counterpart to option resolution. */
-export function checkParseOptions(options: ParseOptions): Result<ResolvedParseOptions, DigestConfigError> {
+/** Validate explicit options and throw a locatable `InputValidationError` on failure. */
+export function validateParseOptions(options: ParseOptions = {}): ResolvedParseOptions {
   const resolved = resolveParseOptions(options);
   const numeric: readonly [string, number][] = [
     ['maxBytes', resolved.maxBytes],
