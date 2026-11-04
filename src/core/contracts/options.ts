@@ -5,7 +5,7 @@
  * @imports common/config, common/errors
  */
 
-import { DEFAULT_CONFIG, type DigestConfig } from '../../common/config/defaults.ts';
+import { CONFIG_LIMITS, DEFAULT_CONFIG, type DigestConfig } from '../../common/config/defaults.ts';
 import { DigestConfigError } from '../../common/errors/hierarchy.ts';
 import { err, ok, type Result } from '../../common/errors/result.ts';
 
