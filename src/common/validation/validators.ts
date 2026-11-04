@@ -188,3 +188,50 @@ export function assertArray<T>(value: unknown, location: ValidationLocation = {}
   }
   return value as T[];
 }
+
+/** Validate a plain record and optionally require specific keys to exist. */
+export function assertRecord(
+  value: unknown,
+  location: ValidationLocation = {},
+  requiredKeys: readonly string[] = [],
+): Record<string, unknown> {
+  requireValue(value, location);
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new InputValidationError('Value must be an object', contextOf(location, 'type', 'a plain object', value));
+  }
+  const record = value as Record<string, unknown>;
+  for (const key of requiredKeys) {
+    if (!Object.hasOwn(record, key) || record[key] === undefined || record[key] === null) {
+      throw new InputValidationError('Required object property is missing', contextOf(
+        { ...location, path: `${location.path ?? ''}.${key}`.replace(/^\./, '') },
+        'required',
+        `property "${key}"`,
+        record[key],
+      ));
+    }
+  }
+  return record;
+}
+
+/** Validate `YYYY-MM-DD HH:mm` and reject impossible calendar dates/times. */
+export function assertTimestamp(value: unknown, location: ValidationLocation = {}): string {
+  const text = assertString(value, location, {
+    pattern: UPDATED_AT_PATTERN,
+    expected: 'a timestamp in YYYY-MM-DD HH:mm format',
+  });
+  const [datePart, timePart] = text.split(' ');
+  const [year, month, day] = datePart.split('-').map(Number);
+  const [hour, minute] = timePart.split(':').map(Number);
+  const calendar = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  const valid = calendar.getUTCFullYear() === year &&
+    calendar.getUTCMonth() === month - 1 &&
+    calendar.getUTCDate() === day &&
+    calendar.getUTCHours() === hour &&
+    calendar.getUTCMinutes() === minute;
+  if (!valid) {
+    throw new InputValidationError('Timestamp is not a valid calendar date/time', contextOf(
+      location, 'timestamp', 'a real calendar date in YYYY-MM-DD HH:mm format', text,
+    ));
+  }
+  return text;
+}
