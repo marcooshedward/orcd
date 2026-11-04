@@ -53,10 +53,10 @@ export function parseOptionsFromConfig(config: DigestConfig): ResolvedParseOptio
 /** Validate explicit options and throw a locatable `InputValidationError` on failure. */
 export function validateParseOptions(options: ParseOptions = {}): ResolvedParseOptions {
   const resolved = resolveParseOptions(options);
-  const numeric: readonly [string, number][] = [
-    ['maxBytes', resolved.maxBytes],
-    ['maxSourceLines', resolved.maxSourceLines],
-    ['maxDiagnosticText', resolved.maxDiagnosticText],
+  const numeric: readonly [keyof ResolvedParseOptions, number, { readonly min: number; readonly max: number }][] = [
+    ['maxBytes', resolved.maxBytes, CONFIG_LIMITS.maxDocumentBytes],
+    ['maxSourceLines', resolved.maxSourceLines, CONFIG_LIMITS.maxSourceLines],
+    ['maxDiagnosticText', resolved.maxDiagnosticText, CONFIG_LIMITS.maxDiagnosticText],
   ];
   for (const [name, value] of numeric) {
     if (!Number.isSafeInteger(value) || value < 1) {
