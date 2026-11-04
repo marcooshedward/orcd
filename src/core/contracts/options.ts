@@ -81,5 +81,4 @@ export function checkParseOptions(options: ParseOptions): Result<ResolvedParseOp
       name: cause.path,
     }));
   }
-  return ok(resolved);
 }
