@@ -58,10 +58,13 @@ export function validateParseOptions(options: ParseOptions = {}): ResolvedParseO
     ['maxSourceLines', resolved.maxSourceLines, CONFIG_LIMITS.maxSourceLines],
     ['maxDiagnosticText', resolved.maxDiagnosticText, CONFIG_LIMITS.maxDiagnosticText],
   ];
-  for (const [name, value] of numeric) {
-    if (!Number.isSafeInteger(value) || value < 1) {
-      return err(new DigestConfigError(`Invalid parse option ${name}: must be a positive integer`, { name, value }));
-    }
+  for (const [name, value, bounds] of numeric) {
+    assertNumber(value, { path: name, source: 'parseOptions' }, {
+      integer: true,
+      min: bounds.min,
+      max: bounds.max,
+      expected: `an integer between ${bounds.min} and ${bounds.max}`,
+    });
   }
   if (typeof resolved.strictUrls !== 'boolean') {
     return err(new DigestConfigError('Invalid parse option strictUrls: must be a boolean', { name: 'strictUrls' }));
