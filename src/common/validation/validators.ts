@@ -235,3 +235,63 @@ export function assertTimestamp(value: unknown, location: ValidationLocation = {
   }
   return text;
 }
+
+/** Validate an allowed HTTPS GitHub citation URL and return its normalized facts. */
+export function assertSourceUrl(value: unknown, location: ValidationLocation = {}): SourceUrlInfo {
+  const text = assertString(value, location, { expected: 'a non-empty HTTPS GitHub citation URL' });
+  const info = inspectSourceUrl(text);
+  if (info === null) {
+    throw new InputValidationError('Citation URL is malformed or uses a disallowed host', contextOf(
+      location, 'url', 'an HTTPS github.com URL without whitespace', text,
+    ));
+  }
+  if (info.kind === 'other') {
+    throw new InputValidationError('Citation URL must point to a /blob/ or /commit/ resource', contextOf(
+      location, 'url', 'a GitHub /blob/ or /commit/ URL', text,
+    ));
+  }
+  return info;
+}
+
+/** Validate a legacy archive filename against `LEGACY_FILE_PATTERN`. */
+export function assertLegacyFilename(value: unknown, location: ValidationLocation = {}): string {
+  return assertString(value, location, {
+    pattern: LEGACY_FILE_PATTERN,
+    expected: 'a legacy archive filename matching [a-z]{5}-[0-9]{5}.md',
+  });
+}
+
+/** Validate a strictly ascending sequence of 1-based line numbers. */
+export function assertAscendingLines(
+  values: readonly number[],
+  location: ValidationLocation = {},
+): readonly number[] {
+  assertArray(values, location, { minItems: 1 });
+  for (let i = 0; i < values.length; i += 1) {
+    assertNumber(values[i], { ...location, path: `${location.path ?? ''}[${i}]` }, { min: 1, integer: true });
+    if (i > 0 && values[i] <= values[i - 1]) {
+      throw new InputValidationError('Line numbers are not strictly ascending', contextOf(
+        { ...location, path: `${location.path ?? ''}[${i}]` },
+        'order',
+        'strictly increasing 1-based line numbers',
+        values[i],
+      ));
+    }
+  }
+  return values;
+}
+
+/** Run a validation callback and convert any `InputValidationError` into a `Result`. */
+export function tryValidate<T>(validate: () => T): Result<T, InputValidationError> {
+  try {
+    return ok(validate());
+  } catch (cause) {
+    if (cause instanceof InputValidationError) return err(cause);
+    throw cause;
+  }
+}
+
+/** Return a short diagnostic snippet for an untrusted value inside a larger document. */
+export function safeSnippet(value: unknown): string {
+  return diagnosticText(describeReceived(value, 160), 160);
+}
