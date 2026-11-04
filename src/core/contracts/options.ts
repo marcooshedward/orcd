@@ -8,6 +8,7 @@
 import { CONFIG_LIMITS, DEFAULT_CONFIG, type DigestConfig } from '../../common/config/defaults.ts';
 import { DigestConfigError } from '../../common/errors/hierarchy.ts';
 import { err, ok, type Result } from '../../common/errors/result.ts';
+import { assertBoolean, assertNumber, InputValidationError } from '../../common/validation/index.ts';
 
 /** Parse options that can be tightened by callers without changing defaults. */
 export interface ParseOptions {
