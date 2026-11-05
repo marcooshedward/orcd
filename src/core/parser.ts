@@ -44,7 +44,13 @@ function parseMetadata(
   const maxDiagnosticText = options.maxDiagnosticText;
   const titleLine = lines.findIndex((line) => !isBlank(line));
   if (titleLine === -1) {
-    throw new DigestParseError('Document is empty', { id });
+    throw new InputValidationError('Document is empty', {
+      path: 'metadata.title',
+      rule: 'required',
+      expected: 'a non-empty document title',
+      received: 'empty document',
+      source: id,
+    });
   }
 
   const updatedLine = findFieldLine(lines, FIELD_PREFIXES.updatedAt);
