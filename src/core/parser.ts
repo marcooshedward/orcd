@@ -137,6 +137,16 @@ function parseItems(
         }, 'INVALID_SOURCE');
       }
       const raw = line.slice(FIELD_PREFIXES.source.length).trim();
+      if (raw === '') {
+        throw new InputValidationError('Citation URL must not be empty', {
+          path: `items[${items.length}].source`,
+          rule: 'required',
+          expected: 'a non-empty citation URL',
+          received: describeReceived(raw),
+          source: id,
+          line: lineNumber,
+        });
+      }
       const info: SourceUrlInfo | null = inspectSourceUrl(raw);
       if (options.strictUrls && info === null) {
         throw new DigestParseError('Citation URL is invalid or uses a disallowed host', {
