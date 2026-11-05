@@ -155,6 +155,11 @@ function parseItems(
           source: diagnosticText(raw, options.maxDiagnosticText),
         }, 'INVALID_URL');
       }
+      assertString(pendingHeadline, {
+        path: `items[${items.length}].headline`,
+        source: id,
+        line: pendingLine,
+      }, { maxLength: 1000, expected: 'a headline of at most 1000 characters' });
       items.push({
         line: pendingLine,
         headline: pendingHeadline,
