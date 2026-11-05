@@ -35,7 +35,13 @@ const SECTION_BY_HEADING: Readonly<Record<string, SectionKey>> = {
   [SECTION_HEADINGS.digest]: 'digest',
 };
 
-function parseMetadata(lines: readonly string[], id: string, maxDiagnosticText: number): DigestMetadata {
+function parseMetadata(
+  lines: readonly string[],
+  id: string,
+  options: ResolvedParseOptions,
+): DigestMetadata {
+  const ctx = new ValidationContext(id);
+  const maxDiagnosticText = options.maxDiagnosticText;
   const titleLine = lines.findIndex((line) => !isBlank(line));
   if (titleLine === -1) {
     throw new DigestParseError('Document is empty', { id });
