@@ -93,6 +93,20 @@ function parseMetadata(
     }, 'MISSING_FIELD');
   }
 
+  const metadataCtx = ctx.child('metadata');
+  assertString(lines[titleLine].trim(), metadataCtx.child('title').location(titleLine + 1), {
+    maxLength: 500,
+    expected: 'a non-empty title of at most 500 characters',
+  });
+  assertString(findFieldValue(lines, FIELD_PREFIXES.updatedAt) ?? '', metadataCtx.child('updatedAt').location(updatedLine), {
+    maxLength: 40,
+    expected: 'a timestamp in YYYY-MM-DD HH:mm format',
+  });
+  assertString(topic, metadataCtx.child('topic').location(columnLine), {
+    maxLength: 500,
+    expected: 'a non-empty topic of at most 500 characters',
+  });
+
   return {
     title: lines[titleLine].trim(),
     updatedAt: findFieldValue(lines, FIELD_PREFIXES.updatedAt) ?? '',
