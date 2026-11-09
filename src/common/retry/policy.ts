@@ -137,3 +137,31 @@ export function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
     signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
+
+/** Build a `DigestError` preserving its subclass identity where possible. */
+export function withRetryContext(error: DigestError, details: Readonly<Record<string, unknown>>): DigestError {
+  const ctor = error.constructor as new (
+    code: DigestErrorCode,
+    message: string,
+    details: Readonly<Record<string, unknown>>,
+    cause?: unknown,
+  ) => DigestError;
+  try {
+    return new ctor(error.code, error.message, { ...error.details, ...details }, error.cause);
+  } catch {
+    return error.withDetails(details);
+  }
+}
+
+/** Ensure an aborted signal is surfaced as a precise `CANCELLED` failure. */
+export function abortError(signal: AbortSignal | undefined): DigestError | null {
+  if (signal === undefined || !signal.aborted) return null;
+  const reason = signal.reason;
+  const message = reason instanceof Error ? reason.message : String(reason ?? 'Operation aborted');
+  return withRetryContext(toDigestError(reason, message), { cancelled: true }) as DigestError;
+}
+
+/** Compatibility helper: classify a caught value as retryable without constructing a new error. */
+export function shouldRetryError(cause: unknown): boolean {
+  return isDigestError(cause) ? isRetryableFailure(cause) : false;
+}
