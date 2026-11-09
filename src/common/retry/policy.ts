@@ -23,3 +23,46 @@ export const DEFAULT_BACKOFF_BASE_MS = 25;
 export const MAX_BACKOFF_MS = 2_000;
 
 /** Fully resolved policy used by `withRetry` and `withTimeout`. */
+export interface RetryPolicy {
+  /** Maximum attempts including the first call; must be >= 1. */
+  readonly maxAttempts: number;
+  /** Per-attempt timeout in milliseconds; `0` disables the timeout. */
+  readonly timeoutMs: number;
+  /** Base delay used for exponential backoff; `0` disables waiting. */
+  readonly backoffBaseMs: number;
+  /** Abort signal checked between attempts and passed through to `AbortSignal.any`. */
+  readonly signal?: AbortSignal;
+  /** Deterministic delay injector; defaults to `setTimeout`-based waiting. */
+  readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  /** Injectable clock used for timeout measurement and diagnostics. */
+  readonly now?: () => number;
+  /** Optional hook invoked after each failed attempt (for structured diagnostics). */
+  readonly onAttemptFailure?: (info: AttemptFailureInfo) => void;
+}
+
+/** Diagnostic snapshot emitted after a failed attempt. */
+export interface AttemptFailureInfo {
+  readonly attempt: number;
+  readonly maxAttempts: number;
+  readonly elapsedMs: number;
+  readonly willRetry: boolean;
+  readonly error: DigestError;
+  readonly delayMs: number;
+}
+
+/** Defaults derived from the shared configuration where applicable. */
+export const DEFAULT_RETRY_POLICY: RetryPolicy = Object.freeze({
+  maxAttempts: DEFAULT_MAX_ATTEMPTS,
+  timeoutMs: DEFAULT_ATTEMPT_TIMEOUT_MS,
+  backoffBaseMs: DEFAULT_BACKOFF_BASE_MS,
+});
+
+/** Codes that are always retryable in addition to catalog-flagged `IO_ERROR`. */
+export const TRANSIENT_CODES: ReadonlySet<DigestErrorCode> = new Set(['IO_ERROR', 'TIMEOUT']);
+
+/** True when a normalized error is eligible for another attempt. */
+export function isRetryableFailure(cause: unknown): boolean {
+  const error = toDigestError(cause);
+  if (TRANSIENT_CODES.has(error.code)) return true;
+  return getErrorDescriptor(error.code).retryable;
+}
