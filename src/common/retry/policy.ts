@@ -96,3 +96,44 @@ export function resolveRetryPolicy(policy: Partial<RetryPolicy> = {}): RetryPoli
 }
 
 /** Non-throwing counterpart to `resolveRetryPolicy`. */
+export function checkRetryPolicy(policy: Partial<RetryPolicy> = {}): Result<RetryPolicy, DigestError> {
+  try {
+    return ok(resolveRetryPolicy(policy));
+  } catch (cause) {
+    return err(new DigestConfigError(
+      cause instanceof Error ? cause.message : 'Invalid retry policy',
+      { cause: String(cause) },
+      cause,
+    ));
+  }
+}
+
+/** Compute capped exponential backoff for a 1-based failed attempt number. */
+export function backoffDelay(attempt: number, baseMs: number): number {
+  if (baseMs <= 0 || attempt < 1) return 0;
+  return Math.min(MAX_BACKOFF_MS, baseMs * 2 ** (attempt - 1));
+}
+
+/** Sleep using timers while honoring cancellation via `AbortSignal`. */
+export function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (ms <= 0) {
+    return signal?.aborted
+      ? Promise.reject(new Error('Operation aborted'))
+      : Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new Error('Operation aborted'));
+      return;
+    }
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      reject(new Error('Operation aborted'));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
