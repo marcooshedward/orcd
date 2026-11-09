@@ -66,3 +66,33 @@ export function isRetryableFailure(cause: unknown): boolean {
   if (TRANSIENT_CODES.has(error.code)) return true;
   return getErrorDescriptor(error.code).retryable;
 }
+
+/** Validate a partial policy and fill in defaults, throwing `DigestConfigError` on invalid values. */
+export function resolveRetryPolicy(policy: Partial<RetryPolicy> = {}): RetryPolicy {
+  const maxAttempts = policy.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+  const timeoutMs = policy.timeoutMs ?? DEFAULT_ATTEMPT_TIMEOUT_MS;
+  const backoffBaseMs = policy.backoffBaseMs ?? DEFAULT_BACKOFF_BASE_MS;
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 20) {
+    throw new Error('Retry policy maxAttempts must be an integer between 1 and 20');
+  }
+  if (!Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 600_000) {
+    throw new Error('Retry policy timeoutMs must be between 0 and 600000');
+  }
+  if (!Number.isFinite(backoffBaseMs) || backoffBaseMs < 0 || backoffBaseMs > MAX_BACKOFF_MS) {
+    throw new Error(`Retry policy backoffBaseMs must be between 0 and ${MAX_BACKOFF_MS}`);
+  }
+  if (policy.sleep !== undefined && typeof policy.sleep !== 'function') {
+    throw new Error('Retry policy sleep must be a function');
+  }
+  return {
+    maxAttempts,
+    timeoutMs,
+    backoffBaseMs,
+    ...(policy.signal !== undefined ? { signal: policy.signal } : {}),
+    ...(policy.sleep !== undefined ? { sleep: policy.sleep } : {}),
+    ...(policy.now !== undefined ? { now: policy.now } : {}),
+    ...(policy.onAttemptFailure !== undefined ? { onAttemptFailure: policy.onAttemptFailure } : {}),
+  };
+}
+
+/** Non-throwing counterpart to `resolveRetryPolicy`. */
