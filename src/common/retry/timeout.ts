@@ -34,3 +34,53 @@ export function timeoutError(timeoutMs: number, label?: string): DigestError {
  * The timer is always cleared, and an operation that ignores its signal cannot keep the deadline pending.
  * A `timeoutMs <= 0` disables the deadline while still honoring `signal`.
  */
+export async function withTimeout<T>(
+  operation: (signal?: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+  options: TimeoutOptions = {},
+): Promise<T> {
+  const external = options.signal;
+  const preAborted = abortError(external);
+  if (preAborted !== null) throw preAborted;
+  if (timeoutMs <= 0) return operation(external);
+
+  const controller = new AbortController();
+  const signal = external !== undefined
+    ? AbortSignal.any([controller.signal, external])
+    : controller.signal;
+  const now = options.now ?? Date.now;
+  const startedAt = now();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      const error = timeoutError(timeoutMs, options.label);
+      controller.abort(error);
+      reject(error);
+    }, timeoutMs);
+    const onExternalAbort = (): void => {
+      const error = abortError(external);
+      reject(error ?? new DigestError('CANCELLED', 'Operation aborted', { cancelled: true }));
+    };
+    external?.addEventListener('abort', onExternalAbort, { once: true });
+    signal.addEventListener('abort', () => {
+      external?.removeEventListener('abort', onExternalAbort);
+    }, { once: true });
+  });
+
+  try {
+    return await Promise.race([operation(signal), deadline]);
+  } catch (cause) {
+    if (timedOut) throw timeoutError(timeoutMs, options.label);
+    const cancelled = abortError(external);
+    if (cancelled !== null) throw cancelled;
+    if (isTimeoutSignal(cause)) throw timeoutError(timeoutMs, options.label);
+    throw toDigestError(cause);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    // `startedAt` is recorded with the injectable clock so diagnostics can compute elapsed time.
+    void startedAt;
+  }
+}
