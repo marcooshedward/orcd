@@ -17,3 +17,20 @@ export interface TimeoutOptions {
   /** Operation label echoed in timeout diagnostics. */
   readonly label?: string;
 }
+
+/** Create a precise `TIMEOUT` error carrying the configured deadline. */
+export function timeoutError(timeoutMs: number, label?: string): DigestError {
+  return new DigestError(
+    'TIMEOUT',
+    label !== undefined
+      ? `Operation timed out after ${timeoutMs}ms: ${label}`
+      : `Operation timed out after ${timeoutMs}ms`,
+    { timeoutMs, ...(label !== undefined ? { label } : {}), timeout: true },
+  );
+}
+
+/**
+ * Run `operation` under a per-attempt deadline.
+ * The timer is always cleared, and an operation that ignores its signal cannot keep the deadline pending.
+ * A `timeoutMs <= 0` disables the deadline while still honoring `signal`.
+ */
