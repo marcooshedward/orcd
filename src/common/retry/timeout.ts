@@ -84,3 +84,9 @@ export async function withTimeout<T>(
     void startedAt;
   }
 }
+
+/** Detect an abort reason produced by our own deadline controller. */
+function isTimeoutSignal(cause: unknown): boolean {
+  if (cause instanceof DigestError) return cause.code === 'TIMEOUT';
+  return typeof cause === 'object' && cause !== null && 'code' in cause && (cause as { code: unknown }).code === 'TIMEOUT';
+}
