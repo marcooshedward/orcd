@@ -16,7 +16,9 @@ export type DigestErrorCode =
   | 'DUPLICATE_SOURCE'
   | 'IO_ERROR'
   | 'NOT_FOUND'
-  | 'INTERNAL_ERROR';
+  | 'INTERNAL_ERROR'
+  | 'TIMEOUT'
+  | 'CANCELLED';
 
 /** Stable codes emitted inside non-throwing `ValidationReport.issues`. */
 export type ValidationErrorCode =
