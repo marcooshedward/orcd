@@ -94,6 +94,14 @@ export const ERROR_CODE_CATALOG: Readonly<Record<DigestErrorCode, ErrorCodeDescr
     code: 'INTERNAL_ERROR', category: 'internal', exitCode: 1, retryable: false,
     description: 'An unexpected exception was normalized into the shared error model.',
   },
+  TIMEOUT: {
+    code: 'TIMEOUT', category: 'io', exitCode: 3, retryable: true,
+    description: 'An operation exceeded its configured per-attempt deadline.',
+  },
+  CANCELLED: {
+    code: 'CANCELLED', category: 'input', exitCode: 2, retryable: false,
+    description: 'An operation was cancelled through an AbortSignal.',
+  },
 };
 
 /** Ordered catalog of every validation issue code. */
