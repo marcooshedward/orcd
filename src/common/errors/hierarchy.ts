@@ -96,6 +96,11 @@ export class DigestInternalError extends DigestError {
   }
 }
 
+/** Runtime type guard for the shared exception hierarchy. */
+export function isDigestError(cause: unknown): cause is DigestError {
+  return cause instanceof DigestError;
+}
+
 /** Normalize any thrown value into a `DigestError` without losing its identity. */
 export function toDigestError(cause: unknown, message = 'Unexpected internal error'): DigestError {
   if (cause instanceof DigestError) return cause;
