@@ -8,7 +8,7 @@
 
 import { DEFAULT_ARCHIVE_DIR, listLegacyArchive, readLegacyEntry, formatReport } from './adapters/index.ts';
 import { parseDigestDocument, validateDigestDocument } from './core/index.ts';
-import { DigestError } from './common/index.ts';
+import { DigestAdapterError, DigestError } from './common/index.ts';
 
 /** Supported commands. */
 export type CommandName = 'catalog' | 'validate' | 'doc';
