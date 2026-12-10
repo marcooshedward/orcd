@@ -21,7 +21,7 @@ export function parseArguments(argv: readonly string[]): {
 } {
   const [command, ...rest] = argv;
   if (command !== 'catalog' && command !== 'validate' && command !== 'doc') {
-    throw new DigestError('INVALID_INPUT', 'Usage: node src/cli.ts <catalog|validate|doc> [--dir <path>] [id]');
+    throw new DigestAdapterError('INVALID_INPUT', 'Usage: node src/cli.ts <catalog|validate|doc> [--dir <path>] [id]');
   }
 
   let archiveDir = DEFAULT_ARCHIVE_DIR;
